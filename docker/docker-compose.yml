@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # ──────────────────────────────────────────────
+  # PostgreSQL 16
+  # ──────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: zodiac-postgres
+    environment:
+      POSTGRES_DB: zodiac_game
+      POSTGRES_USER: zodiac
+      POSTGRES_PASSWORD: zodiac1234
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../sql/01_ddl.sql:/docker-entrypoint-initdb.d/01_ddl.sql
+      - ../sql/02_seed_data.sql:/docker-entrypoint-initdb.d/02_seed_data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zodiac -d zodiac_game"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ──────────────────────────────────────────────
+  # Redis 7 (방치 보상 캐시, 세션, 중복 요청 방지)
+  # ──────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: zodiac-redis
+    command: redis-server --requirepass zodiac1234 --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "zodiac1234", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ──────────────────────────────────────────────
+  # pgAdmin (선택사항 - DB 관리 UI)
+  # ──────────────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: zodiac-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@zodiac.dev
+      PGADMIN_DEFAULT_PASSWORD: admin1234
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

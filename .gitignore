@@ -1,0 +1,27 @@
+# Java / Gradle
+server/.gradle/
+server/build/
+server/.idea/
+*.class
+*.jar
+
+# Unity
+unity/ZodiacGame/Library/
+unity/ZodiacGame/Temp/
+unity/ZodiacGame/Obj/
+unity/ZodiacGame/Build/
+unity/ZodiacGame/Logs/
+unity/ZodiacGame/MemoryCaptures/
+unity/ZodiacGame/UserSettings/
+
+# Docker volumes
+docker/data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
